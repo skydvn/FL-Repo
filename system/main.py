@@ -49,7 +49,7 @@ from flcore.servers.serverda import PFL_DA
 from flcore.servers.serverlc import FedLC
 from flcore.servers.serveras import FedAS
 from flcore.servers.servercross import FedCross
-from flcore.servers.serverLaMA import FedLaMA
+from flcore.servers.serverlama import FedLaMA
 
 from flcore.trainmodel.models import *
 
@@ -513,8 +513,8 @@ if __name__ == "__main__":
     parser.add_argument('-cmss', "--collaberative_model_select_strategy", type=int, default=1)
 
     # FedLaMA
-    parser.add_argument('-lam', "--lamda", type=float, default=0.1,
-                        help="FedLaMA: strength of layer-mean alignment regularizer")
+    # parser.add_argument('-lam', "--lamda", type=float, default=0.1,
+    #                     help="FedLaMA: strength of layer-mean alignment regularizer")
     parser.add_argument('--exclude_bn', type=bool, default=True,
                         help="FedLaMA: exclude BatchNorm affine params from regularizer")
 

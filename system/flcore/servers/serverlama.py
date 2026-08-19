@@ -12,7 +12,7 @@ import time
 import copy
 import torch
 
-from flcore.clients.clientLaMA import clientLaMA
+from flcore.clients.clientlama import clientLaMA
 from flcore.servers.serverbase import Server
 
 

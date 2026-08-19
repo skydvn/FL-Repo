@@ -7,7 +7,7 @@ import time
 import random
 from utils.data_utils import read_client_data
 from utils.dlg import DLG
-from flcore.utils.logger import ExperimentLogger
+from utils.logger import ExperimentLogger
 
 
 class Server(object):
