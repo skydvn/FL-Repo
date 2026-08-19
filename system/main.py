@@ -49,6 +49,7 @@ from flcore.servers.serverda import PFL_DA
 from flcore.servers.serverlc import FedLC
 from flcore.servers.serveras import FedAS
 from flcore.servers.servercross import FedCross
+from flcore.servers.serverLaMA import FedLaMA
 
 from flcore.trainmodel.models import *
 
@@ -282,6 +283,9 @@ def run(args):
         elif args.algorithm == "FedALA":
             server = FedALA(args, i)
 
+        elif args.algorithm == "FedLaMA":
+            server = FedLaMA(args, i)
+
         elif args.algorithm == "FedPAC":
             args.head = copy.deepcopy(args.model.fc)
             args.model.fc = nn.Identity()
@@ -498,6 +502,11 @@ if __name__ == "__main__":
     parser.add_argument('-ca', "--fedcross_alpha", type=float, default=0.99)
     parser.add_argument('-cmss', "--collaberative_model_select_strategy", type=int, default=1)
 
+    # FedLaMA
+    parser.add_argument('-lam', "--lamda", type=float, default=0.1,
+                        help="FedLaMA: strength of layer-mean alignment regularizer")
+    parser.add_argument('--exclude_bn', type=bool, default=True,
+                        help="FedLaMA: exclude BatchNorm affine params from regularizer")
 
     args = parser.parse_args()
 
