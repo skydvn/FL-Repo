@@ -75,6 +75,16 @@ def run(args):
     reporter = MemReporter()
     model_str = args.model
 
+    if args.use_wandb:
+        import wandb
+        run_name = args.wandb_run_name or f"{args.algorithm}_{args.dataset}_{args.model}_gr{args.global_rounds}"
+        wandb.init(
+            project=args.wandb_project,
+            entity=args.wandb_entity,
+            name=run_name,
+            config=vars(args),
+        )
+
     for i in range(args.prev, args.times):
         print(f"\n============= Running time: {i}th =============")
         print("Creating server and clients ...")
@@ -507,6 +517,16 @@ if __name__ == "__main__":
                         help="FedLaMA: strength of layer-mean alignment regularizer")
     parser.add_argument('--exclude_bn', type=bool, default=True,
                         help="FedLaMA: exclude BatchNorm affine params from regularizer")
+
+    # Wandb
+    parser.add_argument('--use_wandb', action='store_true',
+                        help="Enable wandb logging via serverbase.")
+    parser.add_argument('--wandb_project', type=str, default="FL-Repo",
+                        help="wandb project name.")
+    parser.add_argument('--wandb_entity', type=str, default=None,
+                        help="wandb entity (team/username). Defaults to your default entity.")
+    parser.add_argument('--wandb_run_name', type=str, default=None,
+                        help="Custom wandb run name. Auto-generated if omitted.")
 
     args = parser.parse_args()
 

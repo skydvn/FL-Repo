@@ -125,3 +125,12 @@ class FedLaMA(Server):
         for w, means in zip(self.uploaded_weights, self.uploaded_layer_means):
             for name, m in means.items():
                 self.global_layer_means[name] += w * m
+
+        # Log FedLaMA-specific diagnostic: how tight is the mean alignment?
+        if self.uploaded_layer_means and self.global_layer_means:
+            gaps = []
+            for means in self.uploaded_layer_means:
+                for name, m in means.items():
+                    gaps.append(abs(m.item() - self.global_layer_means[name].item()))
+            mean_gap = sum(gaps) / max(len(gaps), 1)
+            self.logger.log({"mean_alignment_gap": mean_gap}, step=len(self.rs_test_acc) - 1)

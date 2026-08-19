@@ -7,6 +7,7 @@ import time
 import random
 from utils.data_utils import read_client_data
 from utils.dlg import DLG
+from flcore.utils.logger import ExperimentLogger
 
 
 class Server(object):
@@ -62,6 +63,9 @@ class Server(object):
         self.new_clients = []
         self.eval_new_clients = False
         self.fine_tuning_epoch_new = args.fine_tuning_epoch_new
+
+        # Optional experiment logger (wandb or no-op)
+        self.logger = ExperimentLogger(args, times)
 
     def set_clients(self, clientObj):
         for i, train_slow, send_slow in zip(range(self.num_clients), self.train_slow_clients, self.send_slow_clients):
@@ -183,6 +187,12 @@ class Server(object):
                 hf.create_dataset('rs_test_auc', data=self.rs_test_auc)
                 hf.create_dataset('rs_train_loss', data=self.rs_train_loss)
 
+        # --- finalize wandb run ---
+        if self.rs_test_acc:
+            self.logger.log_summary("best_test_acc", max(self.rs_test_acc))
+            self.logger.log_summary("final_test_acc", self.rs_test_acc[-1])
+        self.logger.finish()
+
     def save_item(self, item, item_name):
         if not os.path.exists(self.save_folder_name):
             os.makedirs(self.save_folder_name)
@@ -251,6 +261,17 @@ class Server(object):
         # self.print_(test_acc, train_acc, train_loss)
         print("Std Test Accuracy: {:.4f}".format(np.std(accs)))
         print("Std Test AUC: {:.4f}".format(np.std(aucs)))
+
+        # --- wandb / experiment logging ---
+        if self.rs_test_acc:
+            step_idx = len(self.rs_test_acc) - 1
+            # Round is inferred from eval cadence — PFLlib calls evaluate() every eval_gap rounds
+            self.logger.log({
+                "round": step_idx * self.eval_gap,
+                "test_acc": self.rs_test_acc[-1],
+                "test_auc": self.rs_test_auc[-1] if self.rs_test_auc else 0.0,
+                "train_loss": self.rs_train_loss[-1] if self.rs_train_loss else 0.0,
+            }, step=step_idx)
 
     def print_(self, test_acc, test_auc, train_loss):
         print("Average Test Accuracy: {:.4f}".format(test_acc))
